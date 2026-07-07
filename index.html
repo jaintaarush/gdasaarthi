@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GDA Sarathi — Unified Governance & Procurement Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14213D;
+    --ink-2:#1F2E52;
+    --terracotta:#A8501F;
+    --terracotta-l:#C46A34;
+    --parchment:#F3EFE6;
+    --parchment-d:#E9E2D2;
+    --paper:#FBF9F4;
+    --green:#3F6B4F;
+    --amber:#C88719;
+    --red:#A13B2C;
+    --line:#D8CFBB;
+    --ink-soft:#5B5F73;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--parchment);
+    color:var(--ink);
+    font-family:'IBM Plex Sans',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces',serif;
+    letter-spacing:-0.01em;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;}
+
+  /* ===== Top bar ===== */
+  .topbar{
+    background:var(--ink);
+    color:var(--parchment);
+    padding:10px 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:12px;
+    letter-spacing:.04em;
+    font-family:'IBM Plex Mono',monospace;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .topbar .tag{opacity:.75;}
+  .topbar .dot{color:var(--terracotta-l);}
+
+  header.hero{
+    padding:28px 20px 22px;
+    border-bottom:1px solid var(--line);
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-inner{max-width:980px;margin:0 auto;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--terracotta);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .eyebrow .seal{
+    width:16px;height:16px;border-radius:50%;
+    border:1.5px solid var(--terracotta);
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:8px;
+  }
+  .hero h1{
+    font-size:clamp(28px,5vw,42px);
+    font-weight:600;
+    margin:0 0 8px;
+    line-height:1.08;
+  }
+  .hero h1 span{color:var(--terracotta);}
+  .hero p{
+    max-width:640px;
+    color:var(--ink-soft);
+    font-size:14.5px;
+    line-height:1.6;
+    margin:0 0 16px;
+  }
+  .hero-meta{
+    display:flex;gap:18px;flex-wrap:wrap;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;color:var(--ink-soft);
+  }
+  .hero-meta b{color:var(--ink);}
+
+  /* ===== Nav tabs ===== */
+  nav.tabs{
+    position:sticky;top:0;z-index:50;
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+    display:flex;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  nav.tabs::-webkit-scrollbar{display:none;}
+  nav.tabs button{
+    flex:0 0 auto;
+    background:none;border:none;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    padding:14px 14px 12px;
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+    white-space:nowrap;
+    transition:color .15s, border-color .15s;
+  }
+  nav.tabs button.active{color:var(--terracotta);border-bottom-color:var(--terracotta);}
+  nav.tabs button:hover{color:var(--ink);}
+
+  main{max-width:980px;margin:0 auto;padding:24px 20px 80px;}
+  .panel{display:none;animation:fade .25s ease;}
+  .panel.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+  .section-head{margin-bottom:18px;}
+  .section-head .num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;color:var(--terracotta);
+    letter-spacing:.08em;
+  }
+  .section-head h2{font-size:23px;font-weight:600;margin:4px 0 6px;}
+  .section-head p{color:var(--ink-soft);font-size:13.5px;max-width:640px;line-height:1.55;margin:0;}
+
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:16px;
+  }
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  @media (max-width:720px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+  /* ===== Overview: seal trail ===== */
+  .trail-wrap{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:22px 18px 18px;
+    margin-bottom:20px;
+    overflow-x:auto;
+  }
+  .trail-title{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:16px;}
+  .trail{display:flex;align-items:flex-start;min-width:640px;position:relative;}
+  .trail-line{
+    position:absolute;top:19px;left:36px;right:36px;height:2px;
+    background:repeating-linear-gradient(90deg,var(--line) 0 6px, transparent 6px 11px);
+  }
+  .trail-line-fill{position:absolute;top:19px;left:36px;height:2px;background:var(--terracotta);width:0%;transition:width 1.4s ease;}
+  .seal{
+    position:relative;z-index:2;
+    width:40px;height:40px;border-radius:50%;
+    background:var(--parchment-d);
+    border:2px solid var(--line);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:var(--ink-soft);
+    flex:1;
+    transition:all .4s ease;
+  }
+  .seal.lit{background:var(--terracotta);border-color:var(--terracotta);color:#fff;}
+  .seal-col{display:flex;flex-direction:column;align-items:center;flex:1;gap:8px;}
+  .seal-label{font-size:10.5px;text-align:center;color:var(--ink-soft);line-height:1.3;max-width:90px;}
+  .seal-col.lit .seal-label{color:var(--ink);font-weight:500;}
+  .trail-btn{
+    margin-top:16px;
+    background:var(--ink);color:var(--parchment);
+    border:none;padding:9px 16px;border-radius:2px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;
+    cursor:pointer;text-transform:uppercase;
+  }
+  .trail-btn:hover{background:var(--ink-2);}
+
+  .stat{
+    background:var(--paper);border:1px solid var(--line);border-radius:3px;
+    padding:14px 16px;
+  }
+  .stat .n{font-family:'Fraunces',serif;font-size:26px;font-weight:600;color:var(--terracotta);}
+  .stat .l{font-size:11.5px;color:var(--ink-soft);margin-top:2px;}
+
+  .module-card{
+    border:1px solid var(--line);background:var(--paper);border-radius:3px;
+    padding:16px;cursor:pointer;transition:border-color .15s, transform .15s;
+  }
+  .module-card:hover{border-color:var(--terracotta);transform:translateY(-2px);}
+  .module-card .idx{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--terracotta);letter-spacing:.08em;}
+  .module-card h3{font-size:15px;margin:6px 0 5px;font-weight:600;}
+  .module-card p{font-size:12.5px;color:var(--ink-soft);line-height:1.5;margin:0;}
+
+  /* ===== Workflow Gateway ===== */
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  th{
+    text-align:left;font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+    text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft);
+    padding:8px 10px;border-bottom:1px solid var(--line);
+  }
+  td{padding:9px 10px;border-bottom:1px solid var(--parchment-d);vertical-align:middle;}
+  tr:hover td{background:var(--parchment);}
+  .pill{
+    display:inline-block;padding:3px 9px;border-radius:20px;font-size:10.5px;
+    font-family:'IBM Plex Mono',monospace;letter-spacing:.02em;
+  }
+  .pill.due{background:#F3E3D8;color:var(--terracotta);}
+  .pill.overdue{background:#F5DEDA;color:var(--red);}
+  .pill.ok{background:#E1EAE4;color:var(--green);}
+  .pill.progress{background:#EFE6D2;color:var(--amber);}
+  .assign-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+  select,input[type=text]{
+    font-family:'IBM Plex Sans',sans-serif;font-size:12.5px;
+    padding:8px 10px;border:1px solid var(--line);border-radius:2px;background:var(--paper);color:var(--ink);
+  }
+  .btn{
+    background:var(--terracotta);color:#fff;border:none;padding:8px 16px;border-radius:2px;
+    font-size:12.5px;font-weight:500;cursor:pointer;letter-spacing:.02em;
+  }
+  .btn:hover{background:var(--terracotta-l);}
+  .btn.secondary{background:transparent;color:var(--ink);border:1px solid var(--line);}
+  .btn.secondary:hover{border-color:var(--ink);}
+  .toast{
+    margin-top:10px;font-size:12px;color:var(--green);font-family:'IBM Plex Mono',monospace;
+    display:none;
+  }
+  .toast.show{display:block;}
+
+  /* ===== Sarathi chat ===== */
+  .chat-wrap{
+    border:1px solid var(--line);background:var(--paper);border-radius:4px;
+    display:flex;flex-direction:column;height:460px;
+  }
+  .chat-log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;}
+  .msg{max-width:78%;font-size:13px;line-height:1.55;padding:10px 13px;border-radius:6px;}
+  .msg.user{align-self:flex-end;background:var(--ink);color:var(--parchment);border-bottom-right-radius:1px;}
+  .msg.bot{align-self:flex-start;background:var(--parchment-d);color:var(--ink);border-bottom-left-radius:1px;}
+  .msg.bot .cite{display:block;margin-top:6px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--terracotta);}
+  .chat-suggest{display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 12px;}
+  .chip{
+    font-size:11.5px;border:1px solid var(--line);padding:6px 11px;border-radius:20px;
+    cursor:pointer;color:var(--ink-soft);background:var(--paper);
+  }
+  .chip:hover{border-color:var(--terracotta);color:var(--terracotta);}
+  .chat-input{display:flex;border-top:1px solid var(--line);}
+  .chat-input input{flex:1;border:none;padding:13px 14px;font-size:13px;background:transparent;}
+  .chat-input input:focus{outline:none;}
+  .chat-input button{border:none;background:var(--terracotta);color:#fff;padding:0 18px;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;}
+  .typing{align-self:flex-start;font-size:12px;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;padding:0 16px;display:none;}
+  .typing.show{display:block;}
+
+  /* ===== Enforcement ===== */
+  .visit-card{border:1px solid var(--line);background:var(--paper);border-radius:3px;padding:14px;display:flex;gap:12px;margin-bottom:10px;}
+  .gps-badge{
+    flex-shrink:0;width:52px;height:52px;border-radius:50%;
+    background:var(--parchment-d);display:flex;align-items:center;justify-content:center;
+    font-size:10px;font-family:'IBM Plex Mono',monospace;color:var(--terracotta);text-align:center;border:1px dashed var(--terracotta);
+  }
+  .visit-meta{flex:1;}
+  .visit-meta .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .visit-meta h4{margin:0;font-size:13.5px;}
+  .visit-meta .coords{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-soft);margin-top:2px;}
+  .visit-meta .desc{font-size:12px;color:var(--ink-soft);margin-top:6px;line-height:1.5;}
+
+  /* ===== Citizen tracking ===== */
+  .track-input{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+  .track-input input{flex:1;min-width:180px;}
+  .status-steps{display:flex;margin:14px 0 4px;position:relative;}
+  .status-steps::before{content:'';position:absolute;top:11px;left:20px;right:20px;height:2px;background:var(--line);}
+  .step{flex:1;text-align:center;position:relative;z-index:1;}
+  .step .dot{width:22px;height:22px;border-radius:50%;background:var(--parchment-d);border:2px solid var(--line);margin:0 auto 6px;}
+  .step.done .dot{background:var(--green);border-color:var(--green);}
+  .step.current .dot{background:var(--terracotta);border-color:var(--terracotta);}
+  .step .lbl{font-size:10px;color:var(--ink-soft);}
+
+  /* ===== Procurement ===== */
+  .tender-card{border:1px solid var(--line);background:var(--paper);border-radius:3px;padding:14px;margin-bottom:10px;}
+  .tender-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  .tender-top h4{margin:0;font-size:13.5px;}
+  .bidbar{height:6px;background:var(--parchment-d);border-radius:3px;margin-top:10px;overflow:hidden;}
+  .bidbar-fill{height:100%;background:var(--terracotta);}
+  .l1-tag{font-family:'IBM Plex Mono',monospace;font-size:10px;background:var(--green);color:#fff;padding:2px 7px;border-radius:2px;}
+
+  /* ===== Grievance ===== */
+  .griev-card{border-left:3px solid var(--terracotta);background:var(--paper);border:1px solid var(--line);border-left-width:3px;border-radius:3px;padding:13px;margin-bottom:10px;}
+
+  /* ===== Dashboard ===== */
+  .bars{display:flex;align-items:flex-end;gap:10px;height:160px;padding:10px 4px 0;}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+  .bar{width:100%;max-width:34px;background:var(--terracotta);border-radius:2px 2px 0 0;transition:height 1s ease;}
+  .bar-col .lbl{font-size:9.5px;color:var(--ink-soft);margin-top:6px;text-align:center;font-family:'IBM Plex Mono',monospace;}
+  .donut-wrap{display:flex;align-items:center;gap:18px;}
+  .legend-row{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:6px;}
+  .legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+
+  footer{
+    border-top:1px solid var(--line);padding:22px 20px;text-align:center;
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-soft);
+  }
+
+  /* ===== Guided journey ===== */
+  .journey-launch-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;}
+  .journey-launch{
+    background:var(--terracotta);color:#fff;border:none;
+    padding:11px 18px;border-radius:2px;cursor:pointer;
+    font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.03em;
+    text-transform:uppercase;
+  }
+  .journey-launch:hover{background:var(--terracotta-l);}
+  .journey-launch.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink);}
+  .journey-launch.alt:hover{background:var(--ink);color:var(--parchment);}
+
+  body.journey-active main{padding-bottom:190px;}
+
+  #journeyBackdrop{
+    position:fixed;inset:0;background:rgba(20,33,61,.0);pointer-events:none;
+    z-index:60;transition:background .3s ease;
+  }
+  body.journey-active #journeyBackdrop{background:rgba(20,33,61,.08);}
+
+  #journeyBar{
+    position:fixed;left:0;right:0;bottom:-220px;z-index:70;
+    background:var(--ink);color:var(--parchment);
+    border-top:2px solid var(--terracotta);
+    padding:16px 20px 18px;
+    transition:bottom .35s ease;
+    box-shadow:0 -8px 24px rgba(0,0,0,.18);
+  }
+  body.journey-active #journeyBar{bottom:0;}
+  .journey-inner{max-width:980px;margin:0 auto;}
+  .journey-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;}
+  .journey-step-tag{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--terracotta-l);letter-spacing:.08em;text-transform:uppercase;}
+  .journey-title{font-family:'Fraunces',serif;font-size:19px;font-weight:600;margin:4px 0 4px;}
+  .journey-desc{font-size:12.5px;color:#C9CEDD;max-width:600px;line-height:1.5;}
+  .journey-close{
+    background:none;border:1px solid rgba(243,239,230,.3);color:var(--parchment);
+    border-radius:50%;width:28px;height:28px;cursor:pointer;flex-shrink:0;font-size:14px;line-height:1;
+  }
+  .journey-close:hover{border-color:var(--parchment);}
+  .journey-controls{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap;}
+  .journey-btn{
+    background:var(--terracotta);color:#fff;border:none;padding:8px 15px;border-radius:2px;
+    font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;cursor:pointer;letter-spacing:.03em;
+  }
+  .journey-btn:hover{background:var(--terracotta-l);}
+  .journey-btn.ghost{background:transparent;border:1px solid rgba(243,239,230,.35);}
+  .journey-btn.ghost:hover{border-color:var(--parchment);}
+  .journey-btn:disabled{opacity:.35;cursor:not-allowed;}
+  .journey-dots{display:flex;gap:7px;margin-left:4px;}
+  .journey-dot{
+    width:8px;height:8px;border-radius:50%;background:rgba(243,239,230,.25);
+    cursor:pointer;border:none;padding:0;
+  }
+  .journey-dot.done{background:var(--terracotta-l);}
+  .journey-dot.current{background:var(--parchment);}
+
+  @keyframes highlightPulse{
+    0%{box-shadow:0 0 0 0 rgba(168,80,31,.55);}
+    70%{box-shadow:0 0 0 10px rgba(168,80,31,0);}
+    100%{box-shadow:0 0 0 0 rgba(168,80,31,0);}
+  }
+  .journey-highlight{
+    position:relative;z-index:65;
+    outline:2px solid var(--terracotta);
+    outline-offset:2px;
+    animation:highlightPulse 1.4s ease-out 2;
+    border-radius:4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div><span class="dot">●</span> DEMO ENVIRONMENT — ILLUSTRATIVE DATA ONLY</div>
+  <div class="tag">GDA SARATHI · GORAKHPUR DEVELOPMENT AUTHORITY · PREPARED BY SAARTHAK COLLECTIVE</div>
+</div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow"><span class="seal">S</span> UNIFIED GOVERNANCE &amp; PROCUREMENT PLATFORM</div>
+    <h1>GDA <span>Sarathi</span></h1>
+    <p>One workflow backbone for Planning, Engineering, Estate, Enforcement, Finance and Legal — replacing five fragmented portals, physical file movement and paper procurement with a single, self-hosted, audit-tracked digital layer for the Gorakhpur Development Authority.</p>
+    <div class="hero-meta">
+      <div>MASTER PLAN AREA · <b>203.60 sq km</b></div>
+      <div>PROJECTED URBAN AGGL. 2026 · <b>~10 lakh</b></div>
+      <div>REFERENCE MODEL · <b>Dhule Unified Gateway</b></div>
+    </div>
+    <div class="journey-launch-row">
+      <button class="journey-launch" onclick="startJourney('building')">▶ Live journey — Building Plan Approval, Zone 7</button>
+      <button class="journey-launch alt" onclick="startJourney('road')">▶ Live journey — Road Proposal, Approval &amp; Tendering</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="active" data-tab="overview">Overview</button>
+  <button data-tab="workflow">Workflow Gateway</button>
+  <button data-tab="sarathi">GDA Sarathi AI</button>
+  <button data-tab="enforcement">Enforcement</button>
+  <button data-tab="citizen">Citizen Tracking</button>
+  <button data-tab="procurement">GDA-SOURCE</button>
+  <button data-tab="grievance">Grievance</button>
+  <button data-tab="dashboard">Leadership Dashboard</button>
+</nav>
+
+<main>
+
+  <!-- ===================== OVERVIEW ===================== -->
+  <section class="panel active" id="panel-overview">
+    <div class="section-head">
+      <div class="num">01 — SYSTEM OVERVIEW</div>
+      <h2>Five portals, one file number</h2>
+      <p>Today a citizen or contractor dealing with GDA on a building plan, mutation, refund and tender is dealing with four unconnected systems. GDA Sarathi folds every one of them, plus procurement, under a single tracked path. Press the button to watch a file move through the unified gateway instead of from desk to desk.</p>
+    </div>
+
+    <div class="trail-wrap">
+      <div class="trail-title">Live file path — Application GDA/2026/07/0483</div>
+      <div class="trail" id="trail">
+        <div class="trail-line"></div>
+        <div class="trail-line-fill" id="trailFill"></div>
+        <div class="seal-col" data-i="0"><div class="seal">1</div><div class="seal-label">Citizen submits via WhatsApp / app</div></div>
+        <div class="seal-col" data-i="1"><div class="seal">2</div><div class="seal-label">Auto-routed to Planning wing</div></div>
+        <div class="seal-col" data-i="2"><div class="seal">3</div><div class="seal-label">Sarathi AI cites Master Plan clause</div></div>
+        <div class="seal-col" data-i="3"><div class="seal">4</div><div class="seal-label">Officer action + GPS site check</div></div>
+        <div class="seal-col" data-i="4"><div class="seal">5</div><div class="seal-label">Dashboard updates for VC/Secretary</div></div>
+        <div class="seal-col" data-i="5"><div class="seal">6</div><div class="seal-label">Citizen notified, status closed</div></div>
+      </div>
+      <button class="trail-btn" onclick="runTrail()">▶ Run file through the gateway</button>
+    </div>
+
+    <div class="grid3" style="margin-bottom:20px;">
+      <div class="stat"><div class="n">5→1</div><div class="l">Fragmented portals unified (ICMS, Mutation, Refund, Civil Works, Registration)</div></div>
+      <div class="stat"><div class="n">21%</div><div class="l">District population growth 2011–2026, compounding GDA's caseload</div></div>
+      <div class="stat"><div class="n">2,500 ac</div><div class="l">Previously unregulated land entering the regulated fold under Master Plan 2031</div></div>
+    </div>
+
+    <div class="section-head" style="margin-top:8px;">
+      <div class="num">MODULES</div>
+      <h2 style="font-size:18px;">Jump into a module</h2>
+    </div>
+    <div class="grid3">
+      <div class="module-card" onclick="showTab('workflow')"><div class="idx">4.1</div><h3>Officer Workflow Gateway</h3><p>Assign, track and auto-escalate work across every GDA wing with a tamper-evident audit trail.</p></div>
+      <div class="module-card" onclick="showTab('sarathi')"><div class="idx">4.2</div><h3>GDA Sarathi AI</h3><p>Self-hosted assistant trained on the Master Plan 2031, GDA byelaws and GFR/CVC rules.</p></div>
+      <div class="module-card" onclick="showTab('enforcement')"><div class="idx">4.3</div><h3>Field Enforcement</h3><p>GPS-verified site visits for unauthorised construction, encroachment and layout checks.</p></div>
+      <div class="module-card" onclick="showTab('citizen')"><div class="idx">4.4</div><h3>Citizen Application Tracking</h3><p>One tracking number across building plan, mutation, refund, allotment and completion certificates.</p></div>
+      <div class="module-card" onclick="showTab('procurement')"><div class="idx">4.5</div><h3>GDA-SOURCE Procurement</h3><p>E-tendering, encrypted bid submission, automated L1 determination and PFMS-linked payments.</p></div>
+      <div class="module-card" onclick="showTab('grievance')"><div class="idx">4.6</div><h3>MP/MLA Grievance Module</h3><p>Elected representatives forward constituent grievances directly onto the same tracking backbone.</p></div>
+    </div>
+  </section>
+
+  <!-- ===================== WORKFLOW GATEWAY ===================== -->
+  <section class="panel" id="panel-workflow">
+    <div class="section-head">
+      <div class="num">4.1 — UNIFIED OFFICER WORKFLOW GATEWAY</div>
+      <h2>Cross-department task &amp; file movement</h2>
+      <p>Any officer can assign work to any office, set a deadline, and get automatic escalation on missed SLAs — replacing physical file movement end to end, with every action logged.</p>
+    </div>
+    <div class="card" style="overflow-x:auto;">
+      <table id="workflowTable">
+        <thead><tr><th>File No.</th><th>Subject</th><th>Wing</th><th>Assigned To</th><th>SLA</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="assign-form">
+        <select id="wSubject">
+          <option>Building plan compliance check — Zone 7</option>
+          <option>Mutation verification — Khasra 214/2</option>
+          <option>Encroachment complaint — Kalesar corridor</option>
+          <option>Board meeting minute action item</option>
+        </select>
+        <select id="wWing">
+          <option>Planning</option><option>Engineering</option><option>Estate</option>
+          <option>Enforcement</option><option>Finance</option><option>Legal</option>
+        </select>
+        <select id="wOfficer">
+          <option>Asst. Engineer, Zone 7</option>
+          <option>Estate Officer</option>
+          <option>Enforcement Inspector</option>
+          <option>Legal Cell</option>
+        </select>
+        <button class="btn" onclick="assignTask()">Assign &amp; set SLA</button>
+      </div>
+      <div class="toast" id="wToast">✓ Task assigned. Auto-escalation set for 72 hours; audit entry logged.</div>
+    </div>
+  </section>
+
+  <!-- ===================== SARATHI AI ===================== -->
+  <section class="panel" id="panel-sarathi">
+    <div class="section-head">
+      <div class="num">4.2 — GDA SARATHI · SELF-HOSTED AI ASSISTANT</div>
+      <h2>Ask GDA Sarathi</h2>
+      <p>Trained on the UP Urban Planning &amp; Development Act 1973, Master Plan 2031 zonal provisions, GDA byelaws and GFR/CVC procurement rules. No citizen or administrative data leaves government infrastructure.</p>
+    </div>
+    <div class="chat-wrap">
+      <div class="chat-log" id="chatLog"></div>
+      <div class="typing" id="typing">GDA Sarathi is checking Master Plan 2031 provisions…</div>
+      <div class="chat-suggest">
+        <div class="chip" onclick="askSarathi('Which Master Plan zone permits commercial use on this plot?')">Which zone permits commercial use?</div>
+        <div class="chip" onclick="askSarathi('What is the procedure for compounding an unauthorised construction case?')">Compounding procedure?</div>
+        <div class="chip" onclick="askSarathi('What is the EMD requirement for a civil works tender above ₹2 crore?')">EMD for tenders above ₹2 cr?</div>
+      </div>
+      <div class="chat-input">
+        <input type="text" id="chatInput" placeholder="Type a query in Hindi or English…" onkeydown="if(event.key==='Enter')sendChat()">
+        <button onclick="sendChat()">Ask</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ENFORCEMENT ===================== -->
+  <section class="panel" id="panel-enforcement">
+    <div class="section-head">
+      <div class="num">4.3 — FIELD VISIT &amp; ENFORCEMENT TRACKING</div>
+      <h2>GPS-verified site visit log</h2>
+      <p>Every site visit is GPS-logged with prior history and outstanding action items visible instantly on a repeat visit — converting enforcement from episodic drives into a continuous accountability record.</p>
+    </div>
+    <div id="visitList"></div>
+    <button class="btn secondary" onclick="addVisit()">+ Log new field visit</button>
+  </section>
+
+  <!-- ===================== CITIZEN TRACKING ===================== -->
+  <section class="panel" id="panel-citizen">
+    <div class="section-head">
+      <div class="num">4.4 — UNIFIED CITIZEN APPLICATION TRACKING</div>
+      <h2>Track any GDA application</h2>
+      <p>A single tracking number spans building-plan approval, mutation, refund, allotment/registration, duplicate-order requests and completion certificates.</p>
+    </div>
+    <div class="card">
+      <div class="track-input">
+        <input type="text" id="trackId" value="GDA/2026/07/0483" class="mono">
+        <button class="btn" onclick="trackApp()">Track status</button>
+      </div>
+      <div id="trackResult"></div>
+    </div>
+  </section>
+
+  <!-- ===================== PROCUREMENT ===================== -->
+  <section class="panel" id="panel-procurement">
+    <div class="section-head">
+      <div class="num">4.5 — GDA-SOURCE · DIGITAL PROCUREMENT MODULE</div>
+      <h2>E-tendering &amp; automated L1 determination</h2>
+      <p>Vendor empanelment, encrypted two-envelope e-bid submission, system-enforced evaluation, auto-generated Letters of Award and milestone-linked payments integrated with PFMS.</p>
+    </div>
+    <div id="tenderList"></div>
+  </section>
+
+  <!-- ===================== GRIEVANCE ===================== -->
+  <section class="panel" id="panel-grievance">
+    <div class="section-head">
+      <div class="num">4.6 — GRIEVANCE ESCALATION FOR ELECTED REPRESENTATIVES</div>
+      <h2>MP / MLA / Minister forwarding</h2>
+      <p>Elected representatives forward constituent grievances directly into the system and track resolution at every stage, on the same backbone as ordinary citizen applications.</p>
+    </div>
+    <div id="grievList"></div>
+  </section>
+
+  <!-- ===================== DASHBOARD ===================== -->
+  <section class="panel" id="panel-dashboard">
+    <div class="section-head">
+      <div class="num">4.7 — LEADERSHIP DASHBOARD</div>
+      <h2>Vice-Chairman &amp; Secretary view</h2>
+      <p>Real-time pendency, ageing, enforcement status and procurement-cycle timelines — replacing manually compiled review notes with live data.</p>
+    </div>
+    <div class="grid2" style="margin-bottom:14px;">
+      <div class="card">
+        <div class="trail-title">Pendency by wing (open files)</div>
+        <div class="bars" id="bars"></div>
+      </div>
+      <div class="card">
+        <div class="trail-title">Application status split</div>
+        <div class="donut-wrap">
+          <svg width="120" height="120" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#E9E2D2" stroke-width="4"></circle>
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#3F6B4F" stroke-width="4" stroke-dasharray="58 100" stroke-dashoffset="25" transform="rotate(-90 18 18)"></circle>
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#C88719" stroke-width="4" stroke-dasharray="27 100" stroke-dashoffset="-33" transform="rotate(-90 18 18)"></circle>
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#A13B2C" stroke-width="4" stroke-dasharray="15 100" stroke-dashoffset="-60" transform="rotate(-90 18 18)"></circle>
+          </svg>
+          <div>
+            <div class="legend-row"><span class="legend-dot" style="background:#3F6B4F;"></span>Resolved on time — 58%</div>
+            <div class="legend-row"><span class="legend-dot" style="background:#C88719;"></span>In progress — 27%</div>
+            <div class="legend-row"><span class="legend-dot" style="background:#A13B2C;"></span>Overdue / escalated — 15%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="trail-title">Procurement cycle — active tenders</div>
+      <table>
+        <thead><tr><th>Tender</th><th>Stage</th><th>Days elapsed</th><th>L1 status</th></tr></thead>
+        <tbody>
+          <tr id="roadDashRow"><td>New Gorakhpur Township — Road Package 3</td><td id="roadDashStage">Technical evaluation</td><td id="roadDashDays">18 / 45</td><td id="roadDashL1">Pending</td></tr>
+          <tr><td>Kalesar–Sonauli Corridor — Drainage</td><td>Financial bid opening</td><td>31 / 45</td><td class="mono" style="color:var(--green)">L1: Determined</td></tr>
+          <tr><td>Zone 12 Layout — Boundary wall</td><td>NIT published</td><td>4 / 45</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  DEMO PORTAL — ILLUSTRATIVE MOCK DATA, NOT LIVE GDA RECORDS · PREPARED BY SAARTHAK COLLECTIVE FOR GORAKHPUR DEVELOPMENT AUTHORITY
+</footer>
+
+<div id="journeyBackdrop"></div>
+<div id="journeyBar">
+  <div class="journey-inner">
+    <div class="journey-top">
+      <div>
+        <div class="journey-step-tag" id="jStepTag">STEP 1 OF 6</div>
+        <div class="journey-title" id="jTitle">Citizen submits the application</div>
+        <div class="journey-desc" id="jDesc">A resident applies for building plan approval on a Zone 7 plot via WhatsApp, uploading the site plan and ownership documents.</div>
+      </div>
+      <button class="journey-close" onclick="exitJourney()" title="Exit journey">✕</button>
+    </div>
+    <div class="journey-controls">
+      <button class="journey-btn ghost" id="jPrev" onclick="journeyPrev()">← Back</button>
+      <button class="journey-btn" id="jNext" onclick="journeyNext()">Next stage →</button>
+      <button class="journey-btn ghost" id="jPlay" onclick="toggleAutoplay()">▶ Autoplay</button>
+      <div class="journey-dots" id="jDots"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- Tab navigation ---------- */
+function showTab(name){
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.id==='panel-'+name));
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(name==='dashboard') setTimeout(renderBars, 150);
+}
+document.getElementById('tabs').addEventListener('click', e=>{
+  if(e.target.tagName==='BUTTON') showTab(e.target.dataset.tab);
+});
+
+/* ---------- Overview trail ---------- */
+function runTrail(){
+  const cols = document.querySelectorAll('.seal-col');
+  const fill = document.getElementById('trailFill');
+  cols.forEach(c=>{c.classList.remove('lit'); c.querySelector('.seal').classList.remove('lit');});
+  fill.style.width='0%';
+  let i=0;
+  const total = cols.length;
+  const step = ()=>{
+    if(i>=total) return;
+    cols[i].classList.add('lit');
+    cols[i].querySelector('.seal').classList.add('lit');
+    fill.style.width = ((i)/(total-1)*100)+'%';
+    i++;
+    setTimeout(step, 550);
+  };
+  step();
+}
+
+/* ---------- Workflow gateway ---------- */
+let workflowRows = [
+  {id:'GDA/WF/1182', subj:'Building plan compliance — Zone 7', wing:'Planning', officer:'Asst. Engineer, Zone 7', sla:'2 days left', status:'progress'},
+  {id:'GDA/WF/1179', subj:'Mutation verification — Khasra 214/2', wing:'Estate', officer:'Estate Officer', sla:'Overdue 1 day', status:'overdue'},
+  {id:'GDA/WF/1174', subj:'Encroachment complaint — Kalesar corridor', wing:'Enforcement', officer:'Enforcement Inspector', sla:'Closed', status:'ok'},
+  {id:'GDA/WF/1171', subj:'Board meeting action item — CSR roundtable', wing:'Legal', officer:'Legal Cell', sla:'5 days left', status:'due'},
+];
+function renderWorkflow(){
+  const tb = document.querySelector('#workflowTable tbody');
+  tb.innerHTML = workflowRows.map(r=>`
+    <tr>
+      <td class="mono">${r.id}</td>
+      <td>${r.subj}</td>
+      <td>${r.wing}</td>
+      <td>${r.officer}</td>
+      <td>${r.sla}</td>
+      <td><span class="pill ${r.status}">${r.status==='ok'?'On time':r.status==='overdue'?'Escalated':r.status==='due'?'Pending':'In progress'}</span></td>
+    </tr>`).join('');
+}
+function assignTask(){
+  const subj = document.getElementById('wSubject').value;
+  const wing = document.getElementById('wWing').value;
+  const officer = document.getElementById('wOfficer').value;
+  const id = 'GDA/WF/' + (1183 + workflowRows.length);
+  workflowRows.unshift({id, subj, wing, officer, sla:'72 hrs left', status:'progress'});
+  renderWorkflow();
+  const t = document.getElementById('wToast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3500);
+}
+renderWorkflow();
+
+/* ---------- Sarathi AI chat ---------- */
+const sarathiKB = [
+  {q:['zone','commercial'], a:'Under the Gorakhpur Master Plan 2031, commercial use is permitted in designated Commercial and Mixed-Use zones along arterial roads and the Kalesar–Sonauli corridor. For a specific plot, share the khasra number and I will pull the exact zonal classification and permissible FAR.', cite:'Master Plan 2031 · Zonal Regulations, Ch. 4'},
+  {q:['compound','unauthorised','unauthorized'], a:'Compounding of unauthorised construction requires: (1) a compounding application with as-built drawings, (2) payment of the compounding charge per the applicable byelaw slab, (3) a site verification report from the Enforcement wing, and (4) approval by the competent authority. GPS-logged prior visit history for this plot, if any, is attached automatically.', cite:'GDA Building Byelaws · Compounding Regulations'},
+  {q:['emd','tender','crore'], a:'For civil works tenders above ₹2 crore, EMD is 2% of the estimated contract value, payable online through GDA-SOURCE at the time of bid submission. Tender fee is separate and non-refundable. Bid security is auto-verified before the technical envelope is opened.', cite:'GFR 2017, Rule 170 · GDA Procurement Manual'},
+  {q:['mutation'], a:'Mutation requests require the sale deed, latest khatauni extract and no-dues certificate. Once filed, the application auto-routes to the Estate wing with a 21-day SLA; status is visible on the same tracking number as your building-plan or refund applications.', cite:'GDA Estate Manual · Mutation Procedure'},
+  {q:['administrative approval','estimate','sanction','threshold'], a:'For civil works above ₹50 lakh, administrative approval must come from the competent authority per the delegation-of-powers schedule, with technical sanction from the Engineering wing citing current DSR rates. For contracts above ₹2 crore, CVC guidelines require pre-qualification criteria to be published with the NIT itself rather than added later — I can pre-fill this for the Road Package 3 file.', cite:'GFR 2017, Rule 22 · CVC Circular on Tendering'},
+];
+function chatAppend(role, html, citeText){
+  const log = document.getElementById('chatLog');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  div.innerHTML = html + (citeText ? `<span class="cite">§ ${citeText}</span>` : '');
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+function askSarathi(text){
+  document.getElementById('chatInput').value = text;
+  sendChat();
+}
+function sendChat(){
+  const input = document.getElementById('chatInput');
+  const val = input.value.trim();
+  if(!val) return;
+  chatAppend('user', val);
+  input.value='';
+  document.getElementById('typing').classList.add('show');
+  document.getElementById('chatLog').scrollTop = 999999;
+  setTimeout(()=>{
+    document.getElementById('typing').classList.remove('show');
+    const lower = val.toLowerCase();
+    let hit = sarathiKB.find(k=>k.q.some(term=>lower.includes(term)));
+    if(!hit){
+      chatAppend('bot', "I can trace that against the Master Plan 2031, GDA byelaws or GFR/CVC procurement rules — could you name the plot, khasra number, or tender in question so I can cite the exact provision?");
+    } else {
+      chatAppend('bot', hit.a, hit.cite);
+    }
+  }, 900);
+}
+chatAppend('bot', "Namaste. I'm GDA Sarathi — ask me about Master Plan 2031 zoning, building byelaws, or procurement rules, in Hindi or English.");
+
+/* ---------- Enforcement ---------- */
+const visits = [
+  {loc:'Zone 7, Plot 214 — Rustampur', coords:'26.7606°N, 83.3732°E', desc:'Unauthorised first-floor extension noted. Show-cause issued on prior visit (14 May). No compliance yet — repeat violation flagged.', tag:'Repeat', color:'#A13B2C'},
+  {loc:'Kalesar–Sonauli Corridor, Km 4.2', coords:'26.8102°N, 83.4520°E', desc:'Layout boundary verification for industrial plot allotment. Survey markers confirmed against Master Plan zonal map. No violation.', tag:'Clear', color:'#3F6B4F'},
+  {loc:'New Gorakhpur Township — Sector 3', coords:'26.7890°N, 83.4011°E', desc:'Encroachment survey on township road reserve. Structure identified; enforcement notice drafted by AI assistant, pending DM office review.', tag:'Action pending', color:'#C88719'},
+];
+function renderVisits(){
+  document.getElementById('visitList').innerHTML = visits.map(v=>`
+    <div class="visit-card">
+      <div class="gps-badge">GPS<br>LOG</div>
+      <div class="visit-meta">
+        <div class="top"><h4>${v.loc}</h4><span class="pill" style="background:${v.color}20;color:${v.color}">${v.tag}</span></div>
+        <div class="coords mono">${v.coords}</div>
+        <div class="desc">${v.desc}</div>
+      </div>
+    </div>`).join('');
+}
+function addVisit(){
+  visits.unshift({loc:'Zone 11, Plot 88 — Civil Lines extension', coords:'26.7550°N, 83.3690°E', desc:'New site visit logged just now via mobile app. Photograph and geo-tag attached to file; auto-compared against last inspection.', tag:'New', color:'#A8501F'});
+  renderVisits();
+}
+renderVisits();
+
+/* ---------- Citizen tracking ---------- */
+function trackApp(overrideIndex){
+  const id = document.getElementById('trackId').value.trim();
+  const steps = ['Filed','Wing Review','Sarathi AI Check','Site/Field Verification','Approval','Closed'];
+  const currentIndex = (overrideIndex===undefined || overrideIndex===null) ? 3 : overrideIndex;
+  const notes = [
+    'Just filed by citizen via WhatsApp channel · SLA clock started.',
+    'Auto-routed to Planning wing, Zone 7 · assigned to Asst. Engineer.',
+    'Officer queried GDA Sarathi for applicable Master Plan zone and FAR.',
+    'Currently with: Enforcement wing (site verification) · SLA: 3 days remaining.',
+    'Site check cleared · awaiting Planning wing sign-off.',
+    'Approved and closed · citizen notified on tracking number, no office visit needed.'
+  ];
+  let html = `<div style="font-size:13px;margin-top:6px;"><b>${id||'GDA/2026/07/0483'}</b> — Building Plan Approval, Zone 7</div>
+  <div class="status-steps">`;
+  steps.forEach((s,i)=>{
+    const cls = i<currentIndex ? 'done' : (i===currentIndex ? 'current':'');
+    html += `<div class="step ${cls}"><div class="dot"></div><div class="lbl">${s}</div></div>`;
+  });
+  html += `</div><div style="font-size:12.5px;color:var(--ink-soft);margin-top:10px;">${notes[Math.min(currentIndex, notes.length-1)]}</div>`;
+  document.getElementById('trackResult').innerHTML = html;
+}
+trackApp();
+
+/* ---------- Guided journey: Building Plan Approval, Zone 7 ---------- */
+const buildingJourneySteps = [
+  {
+    tab:'citizen',
+    title:'Citizen submits the application',
+    desc:'A resident applies for building plan approval on a Zone 7 plot via WhatsApp, uploading the site plan, ownership documents and khasra details. One tracking number is issued — GDA/2026/07/0483 — that follows the file through every stage below.',
+    action:()=>trackApp(0),
+    highlight:()=>document.querySelector('#panel-citizen .card')
+  },
+  {
+    tab:'workflow',
+    title:'Auto-routed into the Workflow Gateway',
+    desc:'The application doesn\'t sit in an inbox — it\'s auto-assigned to the Planning wing (Asst. Engineer, Zone 7) with an SLA clock attached. Miss the deadline and it escalates automatically, no manual chasing needed.',
+    action:()=>{},
+    highlight:()=>Array.from(document.querySelectorAll('#workflowTable tbody tr')).find(tr=>tr.children[1] && tr.children[1].textContent.includes('Zone 7'))
+  },
+  {
+    tab:'sarathi',
+    title:'Officer checks the rulebook',
+    desc:'Before approving, the officer asks GDA Sarathi to confirm the plot\'s zonal classification and permissible FAR — getting a cited answer in seconds instead of calling a senior colleague.',
+    action:()=>askSarathi('Which Master Plan zone permits commercial use on this plot?'),
+    highlight:()=>document.querySelector('.chat-wrap')
+  },
+  {
+    tab:'enforcement',
+    title:'Field verification confirms the ground reality',
+    desc:'A GPS-logged site visit checks the plan against what\'s actually built. Because visit history is kept per plot, any prior flagged issue on this site would surface automatically instead of being missed.',
+    action:()=>{},
+    highlight:()=>Array.from(document.querySelectorAll('.visit-card')).find(c=>c.textContent.includes('Rustampur'))
+  },
+  {
+    tab:'citizen',
+    title:'Approval and file closure',
+    desc:'Once the site check clears and Planning signs off, the tracker moves straight to Approval → Closed — visible to the citizen in real time, on the same number, with no separate portal to check.',
+    action:()=>trackApp(5),
+    highlight:()=>document.querySelector('#panel-citizen .card')
+  },
+  {
+    tab:'dashboard',
+    title:'Leadership sees it without asking',
+    desc:'This file is already counted in the Planning wing\'s open-file total and the resolved/in-progress split — no one compiled a report for it. The dashboard is just always current.',
+    action:()=>{},
+    highlight:()=>document.querySelector('#bars .bar-col')
+  }
+];
+/* ---------- Road project data mutation helpers ---------- */
+const roadWorkflowId = 'GDA/WF/1190';
+function ensureRoadWorkflowRow(){
+  if(!workflowRows.find(r=>r.id===roadWorkflowId)){
+    workflowRows.unshift({id:roadWorkflowId, subj:'Road project proposal — New Gorakhpur Township Road Package 3', wing:'Engineering', officer:'Executive Engineer, Road Cell', sla:'3 days left', status:'due'});
+  } else {
+    const r = workflowRows.find(r=>r.id===roadWorkflowId);
+    r.status = 'due'; r.sla = '3 days left';
+  }
+  renderWorkflow();
+}
+function setRoadRowApproved(){
+  const r = workflowRows.find(r=>r.id===roadWorkflowId);
+  if(r){ r.status='ok'; r.sla='Approved — forwarded to GDA-SOURCE'; renderWorkflow(); }
+}
+function setTenderStage(name, stage, pct, l1, l1val){
+  const t = tenders.find(t=>t.name===name);
+  if(t){ t.stage=stage; t.pct=pct; t.l1=l1; if(l1val) t.l1val=l1val; renderTenders(); }
+}
+function updateRoadDashRow(){
+  const stageEl = document.getElementById('roadDashStage');
+  const daysEl = document.getElementById('roadDashDays');
+  const l1El = document.getElementById('roadDashL1');
+  if(stageEl){
+    stageEl.textContent = 'Contract Awarded';
+    daysEl.textContent = '45 / 45';
+    l1El.innerHTML = '<span class="mono" style="color:var(--green)">L1: Purvanchal Roadways — Awarded</span>';
+  }
+}
+
+/* ---------- Guided journey: Road Proposal, Approval & Tendering ---------- */
+const roadJourneySteps = [
+  {
+    tab:'workflow',
+    title:'Engineering drafts the road project proposal',
+    desc:'A project note for New Gorakhpur Township Road Package 3 is routed straight into the Workflow Gateway, assigned to the Executive Engineer, Road Cell — instead of a physical file starting its journey desk to desk.',
+    action:()=>ensureRoadWorkflowRow(),
+    highlight:()=>Array.from(document.querySelectorAll('#workflowTable tbody tr')).find(tr=>tr.children[1] && tr.children[1].textContent.includes('Road Package 3'))
+  },
+  {
+    tab:'sarathi',
+    title:'Engineer checks the approval threshold',
+    desc:'Before the file goes up for sanction, the Executive Engineer asks GDA Sarathi what approval level and CVC pre-qualification rules apply at this contract value — getting the exact rule and delegation-of-powers reference instantly.',
+    action:()=>askSarathi('What is the procedure for administrative approval and estimate sanction on this project?'),
+    highlight:()=>document.querySelector('.chat-wrap')
+  },
+  {
+    tab:'workflow',
+    title:'Administrative approval granted',
+    desc:'The competent authority approves the project on the same file — no separate paper movement. The moment it\'s approved, the Workflow Gateway auto-forwards the file into GDA-SOURCE for tendering.',
+    action:()=>setRoadRowApproved(),
+    highlight:()=>Array.from(document.querySelectorAll('#workflowTable tbody tr')).find(tr=>tr.children[1] && tr.children[1].textContent.includes('Road Package 3'))
+  },
+  {
+    tab:'procurement',
+    title:'Tender goes live on GDA-SOURCE',
+    desc:'An e-NIT is published for Road Package 3 with online EMD and tender-fee payment built in. Vendors submit encrypted two-envelope bids — technical and financial kept separate until opening.',
+    action:()=>setTenderStage('New Gorakhpur Township — Road Package 3', 'NIT Published, Bids Open', 16, false),
+    highlight:()=>Array.from(document.querySelectorAll('.tender-card')).find(c=>c.textContent.includes('Road Package 3'))
+  },
+  {
+    tab:'procurement',
+    title:'Bids evaluated, L1 auto-determined',
+    desc:'Once bidding closes, the system generates the comparative statement itself and determines the lowest bidder (L1) — no manual tabulation, and no room for a disputed evaluation.',
+    action:()=>setTenderStage('New Gorakhpur Township — Road Package 3', 'Financial Bid Opened', 88, true, '₹22.4 Cr — Purvanchal Roadways Pvt Ltd'),
+    highlight:()=>Array.from(document.querySelectorAll('.tender-card')).find(c=>c.textContent.includes('Road Package 3'))
+  },
+  {
+    tab:'dashboard',
+    title:'Leadership dashboard reflects the award',
+    desc:'The Vice-Chairman and Secretary see the procurement-cycle table update in real time — NIT to award, with officer ID and timestamp on every step of the same audit trail as the rest of the file.',
+    action:()=>updateRoadDashRow(),
+    highlight:()=>document.getElementById('roadDashRow')
+  }
+];
+
+let activeJourney = buildingJourneySteps;
+let jCurrent = 0;
+let jAutoTimer = null;
+
+function startJourney(type){
+  activeJourney = (type==='road') ? roadJourneySteps : buildingJourneySteps;
+  document.body.classList.add('journey-active');
+  jCurrent = 0;
+  goToJourneyStep(0);
+}
+function exitJourney(){
+  document.body.classList.remove('journey-active');
+  stopAutoplay();
+  clearJourneyHighlights();
+}
+function clearJourneyHighlights(){
+  document.querySelectorAll('.journey-highlight').forEach(el=>el.classList.remove('journey-highlight'));
+}
+function goToJourneyStep(i){
+  jCurrent = Math.max(0, Math.min(activeJourney.length-1, i));
+  const step = activeJourney[jCurrent];
+  showTab(step.tab);
+  document.getElementById('jStepTag').textContent = `STEP ${jCurrent+1} OF ${activeJourney.length}`;
+  document.getElementById('jTitle').textContent = step.title;
+  document.getElementById('jDesc').textContent = step.desc;
+  step.action();
+  clearJourneyHighlights();
+  setTimeout(()=>{
+    const el = step.highlight();
+    if(el){
+      el.classList.add('journey-highlight');
+      el.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+  }, 260);
+  document.getElementById('jPrev').disabled = jCurrent===0;
+  const nextBtn = document.getElementById('jNext');
+  nextBtn.textContent = jCurrent===activeJourney.length-1 ? 'Restart ↻' : 'Next stage →';
+  renderJourneyDots();
+}
+function journeyNext(){
+  if(jCurrent===activeJourney.length-1){ goToJourneyStep(0); return; }
+  goToJourneyStep(jCurrent+1);
+}
+function journeyPrev(){ goToJourneyStep(jCurrent-1); }
+function renderJourneyDots(){
+  document.getElementById('jDots').innerHTML = activeJourney.map((s,i)=>
+    `<button class="journey-dot ${i<jCurrent?'done':''} ${i===jCurrent?'current':''}" onclick="goToJourneyStep(${i})"></button>`
+  ).join('');
+}
+function toggleAutoplay(){
+  const btn = document.getElementById('jPlay');
+  if(jAutoTimer){
+    stopAutoplay();
+  } else {
+    btn.textContent = '⏸ Pause';
+    jAutoTimer = setInterval(()=>{
+      if(jCurrent===activeJourney.length-1){ stopAutoplay(); return; }
+      journeyNext();
+    }, 4200);
+  }
+}
+function stopAutoplay(){
+  clearInterval(jAutoTimer);
+  jAutoTimer = null;
+  const btn = document.getElementById('jPlay');
+  if(btn) btn.textContent = '▶ Autoplay';
+}
+
+/* ---------- Procurement ---------- */
+const tenders = [
+  {name:'New Gorakhpur Township — Road Package 3', stage:'Technical Evaluation', pct:52, l1:false},
+  {name:'Kalesar–Sonauli Corridor — Drainage Works', stage:'Financial Bid Opened', pct:78, l1:true, l1val:'₹14.82 Cr — Shivalik Infra Pvt Ltd'},
+  {name:'Zone 12 Layout — Boundary Wall &amp; Signage', stage:'NIT Published, Bids Open', pct:12, l1:false},
+];
+function renderTenders(){
+  document.getElementById('tenderList').innerHTML = tenders.map(t=>`
+    <div class="tender-card">
+      <div class="tender-top"><h4>${t.name}</h4>${t.l1?`<span class="l1-tag">L1 DETERMINED</span>`:''}</div>
+      <div style="font-size:12px;color:var(--ink-soft);margin-top:4px;">${t.stage}${t.l1?` · ${t.l1val}`:''}</div>
+      <div class="bidbar"><div class="bidbar-fill" style="width:${t.pct}%;"></div></div>
+    </div>`).join('');
+}
+renderTenders();
+
+/* ---------- Grievance ---------- */
+const grievances = [
+  {from:'Office of the MLA, Gorakhpur Rural', subj:'Delayed mutation — Ward 14 resident', status:'In progress', color:'#C88719'},
+  {from:'Office of the MP, Gorakhpur', subj:'Encroachment complaint forwarded on citizen request', status:'Field verification scheduled', color:'#A8501F'},
+  {from:'Office of the Minister, Urban Development', subj:'Building plan approval delay — Zone 9', status:'Resolved', color:'#3F6B4F'},
+];
+document.getElementById('grievList').innerHTML = grievances.map(g=>`
+  <div class="griev-card">
+    <div style="font-size:11px;font-family:'IBM Plex Mono',monospace;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;">${g.from}</div>
+    <div style="font-size:13.5px;margin:5px 0;">${g.subj}</div>
+    <span class="pill" style="background:${g.color}20;color:${g.color}">${g.status}</span>
+  </div>`).join('');
+
+/* ---------- Dashboard bars ---------- */
+function renderBars(){
+  const data = [
+    {l:'Planning',v:62},{l:'Engineering',v:41},{l:'Estate',v:35},
+    {l:'Enforcement',v:54},{l:'Finance',v:22},{l:'Legal',v:14}
+  ];
+  const max = Math.max(...data.map(d=>d.v));
+  document.getElementById('bars').innerHTML = data.map(d=>`
+    <div class="bar-col">
+      <div class="bar" style="height:${(d.v/max*100)}%;"></div>
+      <div class="lbl">${d.l}<br>${d.v}</div>
+    </div>`).join('');
+}
+renderBars();
+</script>
+</body>
+</html>
